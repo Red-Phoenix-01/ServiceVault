@@ -1,0 +1,46 @@
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import type { ComponentProps, ReactNode } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+
+export const C = {
+  bg: "#121619", panel: "#1E242B", panel2: "#2A323D", text: "#F1F5F9", muted: "#94A3B8", soft: "#CBD5E1", border: "#2D3748", orange: "#F97316", orangeSoft: "rgba(249,115,22,0.14)", green: "#10B981", yellow: "#F59E0B", red: "#EF4444", blue: "#0EA5E9",
+};
+export type IconName = ComponentProps<typeof MaterialCommunityIcons>["name"];
+
+export function Icon({ name, size = 20, color = C.soft }: { name: IconName; size?: number; color?: string }) {
+  return <MaterialCommunityIcons name={name} size={size} color={color} />;
+}
+export function Button({ label, onPress, secondary = false, icon, disabled = false }: { label: string; onPress: () => void; secondary?: boolean; icon?: IconName; disabled?: boolean }) {
+  return <Pressable testID={`button-${label.toLowerCase().replace(/\s+/g, "-")}`} accessibilityRole="button" disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.button, secondary ? styles.buttonSecondary : styles.buttonPrimary, pressed && styles.pressed, disabled && styles.disabled]}>
+    {icon && <Icon name={icon} size={18} color={secondary ? C.soft : "#fff"} />}<Text style={[styles.buttonText, secondary && styles.buttonTextSecondary]}>{label}</Text>
+  </Pressable>;
+}
+export function Chip({ label, active = false, onPress, removable = false }: { label: string; active?: boolean; onPress?: () => void; removable?: boolean }) {
+  const content = <><Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>{removable && <Icon name="close" size={15} color={active ? C.orange : C.muted} />}</>;
+  return onPress ? <Pressable onPress={onPress} style={({ pressed }) => [styles.chip, active && styles.chipActive, pressed && styles.pressed]}>{content}</Pressable> : <View style={[styles.chip, active && styles.chipActive]}>{content}</View>;
+}
+export function Card({ children, accent = false, style }: { children: ReactNode; accent?: boolean; style?: any }) {
+  return <View style={[styles.card, accent && styles.cardAccent, style]}>{children}</View>;
+}
+export function SectionTitle({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: ReactNode }) {
+  return <View style={styles.sectionHeader}>{<View>{eyebrow && <Text style={styles.eyebrow}>{eyebrow}</Text>}<Text style={styles.sectionTitle}>{title}</Text></View>}{action}</View>;
+}
+export function Metric({ value, label, color = C.text }: { value: string | number; label: string; color?: string }) {
+  return <View style={styles.metric}><Text style={[styles.metricValue, { color }]}>{value}</Text><Text style={styles.metricLabel}>{label}</Text></View>;
+}
+export function Status({ label, color = C.green }: { label: string; color?: string }) {
+  return <View style={styles.status}><View style={[styles.statusDot, { backgroundColor: color }]} /><Text style={styles.statusText}>{label}</Text></View>;
+}
+export function Field({ label, value, onChangeText, placeholder, multiline = false }: { label: string; value: string; onChangeText: (value: string) => void; placeholder?: string; multiline?: boolean }) {
+  return <View style={styles.field}><Text style={styles.fieldLabel}>{label}</Text><TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#64748B" multiline={multiline} style={[styles.input, multiline && styles.textArea]} /></View>;
+}
+export function Header({ user, onRolePress, onLogout, title = "ServiceVault" }: { user: any; onRolePress: () => void; onLogout: () => void; title?: string }) {
+  return <View style={styles.header}><View><Text style={styles.brand}>{title.toUpperCase()}</Text><Text style={styles.headerSub}>FIELD SERVICE INTELLIGENCE</Text></View><View style={styles.headerActions}><Pressable onPress={onRolePress} style={({ pressed }) => [styles.rolePill, pressed && styles.pressed]}><Icon name="account-hard-hat" size={16} color={C.orange} /><Text style={styles.roleText}>{user?.role === "senior" ? "SENIOR" : user?.role?.toUpperCase()}</Text></Pressable><Pressable onPress={onLogout} style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}><Icon name="logout-variant" size={19} color={C.muted} /></Pressable></View></View>;
+}
+export function BottomBar({ active, onChange, reviewCount = 0 }: { active: string; onChange: (key: string) => void; reviewCount?: number }) {
+  const tabs: { key: string; label: string; icon: IconName }[] = [{ key: "diagnose", label: "Diagnose", icon: "stethoscope" }, { key: "knowledge", label: "Knowledge", icon: "book-open-variant" }, { key: "review", label: "Review", icon: "shield-check-outline" }, { key: "overview", label: "Overview", icon: "chart-box-outline" }];
+  return <View style={styles.bottomBar}>{tabs.map((tab) => <Pressable key={tab.key} testID={`tab-${tab.key}`} accessibilityRole="button" accessibilityLabel={tab.label} onPress={() => onChange(tab.key)} style={({ pressed }) => [styles.tab, active === tab.key && styles.tabActive, pressed && styles.pressed]}><View><Icon name={tab.icon} size={21} color={active === tab.key ? C.orange : C.muted} />{tab.key === "review" && reviewCount > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{reviewCount}</Text></View>}</View><Text style={[styles.tabLabel, active === tab.key && styles.tabLabelActive]}>{tab.label}</Text></Pressable>)}</View>;
+}
+export const styles: Record<string, any> = StyleSheet.create({
+  button: { minHeight: 48, borderRadius: 12, paddingHorizontal: 18, flexDirection: "row", gap: 9, alignItems: "center", justifyContent: "center" }, buttonPrimary: { backgroundColor: C.orange }, buttonSecondary: { backgroundColor: C.panel2, borderWidth: 1, borderColor: C.border }, buttonText: { color: "#fff", fontSize: 15, fontWeight: "800" }, buttonTextSecondary: { color: C.soft }, pressed: { opacity: 0.72, transform: [{ scale: 0.985 }] }, disabled: { opacity: 0.45 }, card: { backgroundColor: C.panel, borderRadius: 16, borderWidth: 1, borderColor: C.border, padding: 18 }, cardAccent: { backgroundColor: C.orangeSoft, borderColor: "rgba(249,115,22,0.55)" }, chip: { minHeight: 38, borderRadius: 20, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: C.panel2, borderWidth: 1, borderColor: C.border }, chipActive: { backgroundColor: C.orangeSoft, borderColor: C.orange }, chipText: { color: C.soft, fontSize: 13, fontWeight: "700" }, chipTextActive: { color: "#FED7AA" }, sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 12 }, eyebrow: { color: C.orange, fontSize: 11, fontWeight: "900", letterSpacing: 1.2, marginBottom: 4 }, sectionTitle: { color: C.text, fontSize: 21, fontWeight: "800", letterSpacing: -0.4 }, metric: { flex: 1, minWidth: 82 }, metricValue: { fontSize: 25, fontWeight: "900", letterSpacing: -0.8 }, metricLabel: { color: C.muted, fontSize: 12, marginTop: 4, lineHeight: 16 }, status: { flexDirection: "row", alignItems: "center", gap: 6 }, statusDot: { width: 7, height: 7, borderRadius: 4 }, statusText: { color: C.soft, fontSize: 12, fontWeight: "700" }, field: { gap: 7, marginBottom: 16 }, fieldLabel: { color: C.soft, fontSize: 12, fontWeight: "800", letterSpacing: 0.4 }, input: { minHeight: 48, backgroundColor: C.panel2, borderRadius: 11, borderWidth: 1, borderColor: C.border, color: C.text, paddingHorizontal: 14, fontSize: 15 }, textArea: { minHeight: 140, paddingTop: 14, textAlignVertical: "top" }, header: { minHeight: 62, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }, brand: { color: C.text, fontSize: 18, fontWeight: "900", letterSpacing: 1.4 }, headerSub: { color: C.muted, fontSize: 9, fontWeight: "800", letterSpacing: 1.1, marginTop: 4 }, headerActions: { flexDirection: "row", alignItems: "center", gap: 8 }, rolePill: { minHeight: 40, paddingHorizontal: 11, borderRadius: 20, backgroundColor: C.orangeSoft, flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: "rgba(249,115,22,0.35)" }, roleText: { color: "#FED7AA", fontSize: 11, fontWeight: "900" }, iconButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.panel, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.border }, bottomBar: { zIndex: 20, elevation: 8, position: "absolute", left: 12, right: 12, bottom: 10, minHeight: 72, borderRadius: 18, backgroundColor: "#1A2026", borderWidth: 1, borderColor: C.border, flexDirection: "row", alignItems: "center", paddingHorizontal: 5 }, tab: { flex: 1, minHeight: 60, alignItems: "center", justifyContent: "center", borderRadius: 14, gap: 4 }, tabActive: { backgroundColor: C.orangeSoft }, tabLabel: { color: C.muted, fontSize: 10, fontWeight: "800" }, tabLabelActive: { color: C.orange }, badge: { position: "absolute", right: -8, top: -8, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: C.red, alignItems: "center", justifyContent: "center" }, badgeText: { color: "#fff", fontSize: 9, fontWeight: "900" },
+});
