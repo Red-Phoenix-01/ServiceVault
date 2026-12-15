@@ -203,3 +203,76 @@ export type NotificationItem = {
   read: boolean;
   created_at: string;
 };
+
+export type EquipmentPassportSummary = {
+  id: string;
+  qr_identity: string;
+  name: string;
+  category_id: string;
+  category_name: string;
+  manufacturer: string;
+  brand: string;
+  equipment_type: string;
+  model?: string | null;
+  serial_number?: string | null;
+  status: string;
+  customer_name?: string | null;
+  location?: string | null;
+  total_cases: number;
+  open_cases: number;
+  last_service_at?: string | null;
+};
+
+export type PassportServiceCase = {
+  id: string;
+  case_number: string;
+  status: string;
+  priority: string;
+  problem_description: string;
+  actual_diagnosis?: string | null;
+  repair_performed?: string | null;
+  parts_used?: string | null;
+  outcome?: string | null;
+  successful: boolean;
+  resolution_minutes?: number | null;
+  technician_id?: string | null;
+  technician_name?: string | null;
+  reviewed_by?: string | null;
+  created_at?: string | null;
+  resolved_at?: string | null;
+  findings?: CaseFindingItem[];
+  repair_actions?: RepairActionItem[];
+};
+
+export type EquipmentPassportDetail = {
+  qr_identity: string;
+  equipment: {
+    id: string;
+    qr_identity: string;
+    name: string;
+    category_id: string;
+    category_name: string;
+    diagnostic_coverage?: string | null;
+    manufacturer: string;
+    brand: string;
+    equipment_type: string;
+    model?: string | null;
+    serial_number?: string | null;
+    status: string;
+    customer_id?: string | null;
+    customer_name?: string | null;
+    location?: string | null;
+    purchase_date?: string | null;
+    installation_date?: string | null;
+    warranty_info?: string | null;
+    description?: string | null;
+    created_at?: string | null;
+  };
+  summary: {
+    total_cases: number;
+    open_cases: number;
+    resolved_cases: number;
+    last_service_at?: string | null;
+  };
+  service_history: PassportServiceCase[];
+};

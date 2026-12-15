@@ -50,3 +50,5 @@ Thumbs.db
 *.sqlite3
 *.dump
 *.backup
+servicevault_db_before_passport.dump
+servicevault_pgdata_backup.tar.gz

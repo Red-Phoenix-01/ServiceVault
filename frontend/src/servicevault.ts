@@ -7,6 +7,8 @@ import type {
   DiagnosticPath,
   EquipmentCategory,
   EquipmentItem,
+  EquipmentPassportDetail,
+  EquipmentPassportSummary,
   NotificationItem,
   Role,
   ServiceCaseItem,
@@ -108,11 +110,13 @@ async function request<T>(
       }
     }
 
-    throw new Error(
+    const err = new Error(
       body.detail ||
         body.message ||
         `Request failed with status ${response.status}.`
-    );
+    ) as Error & { status?: number };
+    err.status = response.status;
+    throw err;
   }
 
   return body as T;
@@ -491,6 +495,40 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  passportList: (params?: { q?: string; category_id?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.q) qs.set("q", params.q);
+    if (params?.category_id) qs.set("category_id", params.category_id);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<{ items: EquipmentPassportSummary[] }>(`/equipment-passport${suffix}`);
+  },
+
+  passportLookup: (qr: string) =>
+    request<{ passport: EquipmentPassportDetail }>(
+      `/equipment-passport/lookup?qr=${encodeURIComponent(qr)}`
+    ),
+
+  passportByEquipment: (equipmentId: string) =>
+    request<{ passport: EquipmentPassportDetail }>(
+      `/equipment-passport/equipment/${encodeURIComponent(equipmentId)}`
+    ),
+
+  passportCreateCase: (
+    equipmentId: string,
+    payload: {
+      priority: string;
+      problem_description: string;
+      assign_to_self?: boolean;
+    }
+  ) =>
+    request<{ case: ServiceCaseItem; message: string }>(
+      `/equipment-passport/equipment/${encodeURIComponent(equipmentId)}/cases`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
 };
 
 export async function saveSession(

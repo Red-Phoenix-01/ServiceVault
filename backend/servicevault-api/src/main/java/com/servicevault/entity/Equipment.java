@@ -1,5 +1,6 @@
 package com.servicevault.entity;
 
+import com.servicevault.service.QrIdentityGenerator;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -32,6 +33,9 @@ public class Equipment {
     @Column(name = "serial_number", length = 120)
     private String serialNumber;
 
+    @Column(name = "qr_identity", nullable = false, unique = true, length = 64, updatable = false)
+    private String qrIdentity;
+
     @Column(name = "purchase_date", length = 30)
     private String purchaseDate;
 
@@ -61,6 +65,7 @@ public class Equipment {
     @PrePersist
     protected void onCreate() {
         if (id == null) id = UUID.randomUUID().toString();
+        if (qrIdentity == null || qrIdentity.isBlank()) qrIdentity = QrIdentityGenerator.generate();
         if (createdAt == null) createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
     }
@@ -90,6 +95,9 @@ public class Equipment {
 
     public String getSerialNumber() { return serialNumber; }
     public void setSerialNumber(String serialNumber) { this.serialNumber = serialNumber; }
+
+    public String getQrIdentity() { return qrIdentity; }
+    public void setQrIdentity(String qrIdentity) { this.qrIdentity = qrIdentity; }
 
     public String getPurchaseDate() { return purchaseDate; }
     public void setPurchaseDate(String purchaseDate) { this.purchaseDate = purchaseDate; }
