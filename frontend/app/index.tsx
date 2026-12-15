@@ -9,6 +9,7 @@ import { useTheme } from "@/src/theme";
 import { AuthScreen } from "@/src/screens/AuthScreen";
 import { DashboardScreen } from "@/src/screens/DashboardScreen";
 import { EquipmentScreen } from "@/src/screens/EquipmentScreen";
+import { EquipmentPassportScreen } from "@/src/screens/EquipmentPassportScreen";
 import { CasesScreen } from "@/src/screens/CasesScreen";
 import { DiagnosisScreen } from "@/src/screens/DiagnosisScreen";
 import { AssistantScreen } from "@/src/screens/AssistantScreen";
@@ -207,6 +208,18 @@ export default function Index() {
                   navigateTab("assistant");
                 }}
                 onOpenCase={openCase}
+              />
+            )}
+
+            {tab === "passport" && user.role !== "customer" && (
+              <EquipmentPassportScreen
+                user={user}
+                categories={categories}
+                onOpenCase={openCase}
+                onAskAssistant={(eq) => {
+                  setAssistantEquipment(eq);
+                  navigateTab("assistant");
+                }}
               />
             )}
 

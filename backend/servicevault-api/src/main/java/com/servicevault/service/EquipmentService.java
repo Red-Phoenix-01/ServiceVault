@@ -73,6 +73,12 @@ public class EquipmentService {
         eq.setDescription(optionalText(payload, "description"));
         eq.setMetadataJson(optionalText(payload, "metadata_json"));
 
+        String qrIdentity;
+        do {
+            qrIdentity = QrIdentityGenerator.generate();
+        } while (equipmentRepository.existsByQrIdentity(qrIdentity));
+        eq.setQrIdentity(qrIdentity);
+
         Equipment saved = equipmentRepository.save(eq);
         return Map.of(
                 "equipment", mapEquipment(saved),

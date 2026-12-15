@@ -123,6 +123,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/knowledge/articles").hasAnyRole("TECHNICIAN", "SENIOR", "MANAGER")
                 .requestMatchers(HttpMethod.POST, "/api/knowledge/articles/*/review").hasAnyRole("SENIOR", "MANAGER")
 
+                // Staff-only Equipment Passport & QR endpoints
+                .requestMatchers("/api/equipment-passport/**").hasAnyRole("TECHNICIAN", "SENIOR", "MANAGER")
+
                 .anyRequest().authenticated()
             )
             .httpBasic(basic -> basic.disable())
