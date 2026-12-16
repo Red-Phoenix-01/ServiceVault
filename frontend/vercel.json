@@ -7,7 +7,7 @@
       "destination": "https://YOUR-RENDER-BACKEND.onrender.com/api/:path*"
     },
     {
-      "source": "/((?!api/|_expo/|assets/|favicon\\.ico).*)",
+      "source": "/((?!api/|_expo/|assets/|favicon\\.ico|SERVICEVAULT\\.pptx).*)",
       "destination": "/index.html"
     }
   ]
